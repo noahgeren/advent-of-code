@@ -46,6 +46,48 @@ export const intersection = <T>(xs?: T[], ys?: T[], ...rest: T[][]): T[] =>
 export const readInputFile = (year: number, day: number) =>
 	readFileSync(`./data/${year}/day${day}.txt`).toString();
 
+export const sumArray = <T extends number[] | BigNumber[]>(
+	values: T
+): T[number] => {
+	if (values.every((value) => typeof value === "number")) {
+		return values.reduce<number>((sum, value) => sum + value, 0);
+	}
+	return values.reduce<BigNumber>(
+		(sum, value) => sum.plus(value),
+		BigNumber(0)
+	);
+};
+
+export const multiplyArray = <T extends number[] | BigNumber[]>(
+	values: T
+): T[number] => {
+	if (!values.length) {
+		return 0;
+	}
+	if (values.every((value) => typeof value === "number")) {
+		return values.reduce<number>((sum, value) => sum * value, 1);
+	}
+	return values.reduce<BigNumber>(
+		(sum, value) => sum.times(value),
+		BigNumber(1)
+	);
+};
+
+export const between = <T extends number | BigNumber>(
+	start: T,
+	end: T,
+	value: T,
+	inclusive = true
+): boolean => {
+	if (BigNumber.isBigNumber(value)) {
+		return (
+			value.comparedTo(start) >= 0 &&
+			value.comparedTo(end) <= 0 &&
+			(inclusive || !value.eq(end))
+		);
+	}
+	return value >= start && value <= end && (inclusive || value !== end);
+};
 // TODO:
 //  - Helper function to sum values in array
 //  - Update number based helpers to work with BigNumber
