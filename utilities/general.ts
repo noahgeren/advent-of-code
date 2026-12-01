@@ -73,6 +73,37 @@ export const multiplyArray = <T extends number[] | BigNumber[]>(
 	);
 };
 
+export const gcd = (...values: (number | BigNumber)[]): BigNumber => {
+	if (values.length === 1) {
+		return BigNumber(values[0]);
+	}
+	if (values.length === 2) {
+		if (BigNumber(values[1]).isZero()) {
+			return BigNumber(values[0]);
+		}
+		return gcd(values[1], BigNumber(values[0]).mod(values[1]));
+	}
+	return values.reduce<BigNumber>(
+		(currentGcd, value) => gcd(currentGcd, value),
+		BigNumber(values[0])
+	);
+};
+
+export const lcm = (...values: (number | BigNumber)[]): BigNumber => {
+	if (values.length === 1) {
+		return BigNumber(values[0]);
+	}
+	if (values.length === 2) {
+		return BigNumber(values[0])
+			.times(values[1])
+			.div(gcd(values[0], values[1]));
+	}
+	return values.reduce<BigNumber>(
+		(currentLcm, value) => lcm(currentLcm, value),
+		BigNumber(1)
+	);
+};
+
 export const between = <T extends number | BigNumber>(
 	start: T,
 	end: T,
