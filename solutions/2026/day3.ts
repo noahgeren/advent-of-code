@@ -41,8 +41,8 @@ allCorners.forEach((upperLeftCorner) => {
 		if (
 			upperRightCorner.x <= upperLeftCorner.x || // must be to the right of the left corner
 			upperLeftCorner.y === upperRightCorner.y || // do not double count non-rotated squares
-			upperRightCorner.y + xDiff <= upperLeftCorner.y || // Bottom right corner must be at or below the upper left corner
-			upperLeftCorner.y + xDiff < upperRightCorner.y // Bottom left corner must be below the upper right corner
+			upperRightCorner.y + xDiff <= upperLeftCorner.y || // Bottom right corner must be below the upper left corner
+			upperLeftCorner.y + xDiff < upperRightCorner.y // Bottom left corner must at or be below the upper right corner (at allows for diamond shape)
 		) {
 			continue;
 		}
