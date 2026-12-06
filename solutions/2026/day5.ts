@@ -1,36 +1,10 @@
-import { readInputFile } from "#/utilities/general";
+import { convertBase, permutations, readInputFile } from "#/utilities/general";
 
 const buttons = readInputFile(2026, 5)
 	.trim()
 	.replaceAll("[", "")
 	.replaceAll("]", "")
 	.split(" ");
-
-const convertBase = (n: number, base: number): number => {
-	if (base < 2 || base > 10) {
-		throw Error("Unexpected base.");
-	}
-	const maxDigit = Math.ceil(Math.log(n) / Math.log(base));
-	let remainder = n;
-	let newN = 0;
-	for (let digit = maxDigit; digit >= 0; digit--) {
-		const digitValue = Math.pow(base, digit);
-		const dividend = Math.floor(remainder / digitValue);
-		newN = newN * 10 + dividend;
-		remainder -= digitValue * dividend;
-	}
-	return newN;
-};
-
-const permutations = (options: string[], size: number): string[][] => {
-	if (size === 1) {
-		return options.map((opt) => [opt]);
-	}
-	const subPerms = permutations(options, size - 1);
-	return options.flatMap((option) =>
-		subPerms.map((perm) => [option, ...perm])
-	);
-};
 
 const applyButton = (value: number, button: string): number => {
 	let newValue = 0;
