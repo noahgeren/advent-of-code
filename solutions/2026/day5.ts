@@ -32,43 +32,62 @@ const permutations = (options: string[], size: number): string[][] => {
 	);
 };
 
-const calculateValue = (buttonPresses: string[]): number => {
-	let result = 0;
+const applyButton = (value: number, button: string): number => {
+	let newValue = 0;
+	if (button === "oct") {
+		newValue = convertBase(value, 8);
+	} else if (button === "bksp") {
+		newValue = Math.floor(value / 10);
+	} else if (button.startsWith("*")) {
+		newValue = value * Number(button.substring(1));
+	} else if (button.startsWith("/")) {
+		newValue = Math.floor(value / Number(button.substring(1)));
+	} else if (button.includes("->")) {
+		const tokens = button.split("->");
+		newValue = Number(`${value}`.replaceAll(tokens[0], tokens[1]));
+	} else {
+		newValue = value * 10 + Number(button);
+	}
 
-	buttonPresses.forEach((button) => {
-		let newResult = 0;
-		if (button === "oct") {
-			newResult = convertBase(result, 8);
-		} else if (button === "bksp") {
-			newResult = Math.floor(result / 10);
-		} else if (button.startsWith("*")) {
-			newResult = result * Number(button.substring(1));
-		} else if (button.startsWith("/")) {
-			newResult = Math.floor(result / Number(button.substring(1)));
-		} else if (button.includes("->")) {
-			const tokens = button.split("->");
-			newResult = Number(`${result}`.replaceAll(tokens[0], tokens[1]));
-		} else {
-			newResult = result * 10 + Number(button);
-		}
-
-		if (newResult < 10_000) {
-			result = newResult;
-		}
-	});
-
-	return result;
+	if (newValue < 10_000) {
+		return newValue;
+	}
+	return value;
 };
 
 const seenValues = new Set<number>([0]);
 
 for (let buttonPresses = 1; buttonPresses <= 3; buttonPresses++) {
 	permutations(buttons, buttonPresses).forEach((perm) =>
-		seenValues.add(calculateValue(perm))
+		seenValues.add(
+			perm.reduce((result, button) => applyButton(result, button), 0)
+		)
 	);
 }
 
 console.log(
 	"Part 1: ",
+	[...seenValues].reduce((sum, value) => sum + value, 0)
+);
+
+const frontier = new Set<number>([0]);
+seenValues.clear();
+while (frontier.size) {
+	const values = [...frontier];
+	values.forEach((val) => seenValues.add(val));
+	frontier.clear();
+
+	for (const value of values) {
+		for (const button of buttons) {
+			const newValue = applyButton(value, button);
+			if (!seenValues.has(newValue)) {
+				frontier.add(newValue);
+			}
+		}
+	}
+}
+
+console.log(
+	"Part 2: ",
 	[...seenValues].reduce((sum, value) => sum + value, 0)
 );
