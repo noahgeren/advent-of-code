@@ -32,6 +32,10 @@ export const DIRECTION_MAP = {
 	[Direction.LEFT]: { x: -1, y: 0 }
 } as const;
 
+export const getNextDirection = (direction: Direction): Direction => (direction + 1) % DIRECTIONS.length;
+export const getOppositeDirection = (direction: Direction): Direction => (direction + 2) % DIRECTIONS.length;
+
+
 export const moveDirection = (
 	coord: Vector2d<number>,
 	direction: Direction
@@ -39,6 +43,18 @@ export const moveDirection = (
 	x: coord.x + DIRECTION_MAP[direction].x,
 	y: coord.y + DIRECTION_MAP[direction].y
 });
+
+export const getCellValue = <T>(
+	coord: Vector2d<number>,
+	matrix: T[][],
+	direction?: Direction
+): T | undefined => {
+	let newCoord = coord;
+	if(direction !== undefined) {
+		newCoord = moveDirection(coord, direction);
+	}
+	return matrix[newCoord.y]?.[newCoord.x];
+};
 
 export const inBounds = (
 	coord: Vector2d<number>,
@@ -70,6 +86,9 @@ export const printMatrix = <T>(
 		);
 	}
 };
+
+export const rotateMatrix = <T>(matrix: T[][])=> matrix[0].map((val, index) => matrix.map(row => row[index]).reverse());
+export const flipMatrix = <T>(martix: T[][]) => martix.map((val, index) => [...martix[martix.length - index - 1]])
 
 export const rref = (input: number[][]): number[][] => {
 	const matrix = input.map((row) => [...row]); // Deep copy
